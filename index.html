@@ -7,7 +7,7 @@
   <meta name="description" content="최연준의 개인 포트폴리오 — 프로젝트, 기술, 연락처" />
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js" crossorigin></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,8 +22,9 @@
 <body class="bg-slate-950 text-slate-100 antialiased">
   <div id="root"></div>
 
-  <script type="text/babel" data-presets="react">
+  <script>
     const { useState, useEffect } = React;
+    const html = htm.bind(React.createElement);
 
     // ===== 여기를 수정해서 본인 정보로 채우세요 =====
     const DATA = {
@@ -31,7 +32,7 @@
       role: "Frontend Developer",
       tagline: "사용자 경험을 고민하며 깔끔한 인터페이스를 만드는 개발자입니다.",
       email: "choiminseuck1234@gmail.com",
-      github: "https://github.com/",
+      github: "https://github.com/choimin1243",
       location: "Seoul, Korea",
       about: "안녕하세요. 웹 프론트엔드 개발에 관심이 많은 최연준입니다. React를 중심으로 사용자 친화적인 인터페이스를 설계하고, 작은 디테일까지 신경 쓰는 작업을 좋아합니다. 새로운 기술을 배우고 적용하는 과정에서 즐거움을 느낍니다.",
       skills: ["React", "JavaScript", "TypeScript", "HTML / CSS", "Tailwind CSS", "Node.js", "Git", "Figma"],
@@ -57,126 +58,114 @@
     function Nav() {
       const [open, setOpen] = useState(false);
       const links = [["소개","#about"],["프로젝트","#projects"],["기술","#skills"],["연락처","#contact"]];
-      return (
+      return html`
         <header className="fixed top-0 inset-x-0 z-50 backdrop-blur bg-slate-950/70 border-b border-white/5">
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-            <a href="#top" className="font-bold tracking-tight text-lg">{DATA.name}</a>
+            <a href="#top" className="font-bold tracking-tight text-lg">${DATA.name}</a>
             <nav className="hidden sm:flex gap-8 text-sm text-slate-300">
-              {links.map(([t,h]) => <a key={h} href={h} className="hover:text-white transition">{t}</a>)}
+              ${links.map(([t,h]) => html`<a key=${h} href=${h} className="hover:text-white transition">${t}</a>`)}
             </nav>
-            <button className="sm:hidden text-slate-300" onClick={() => setOpen(!open)} aria-label="menu">☰</button>
+            <button className="sm:hidden text-slate-300" onClick=${() => setOpen(!open)} aria-label="menu">☰</button>
           </div>
-          {open && (
+          ${open && html`
             <nav className="sm:hidden px-6 pb-4 flex flex-col gap-3 text-sm text-slate-300 border-t border-white/5">
-              {links.map(([t,h]) => <a key={h} href={h} onClick={() => setOpen(false)} className="py-1 hover:text-white">{t}</a>)}
-            </nav>
-          )}
-        </header>
-      );
+              ${links.map(([t,h]) => html`<a key=${h} href=${h} onClick=${() => setOpen(false)} className="py-1 hover:text-white">${t}</a>`)}
+            </nav>`}
+        </header>`;
     }
 
     function Hero() {
-      return (
+      return html`
         <section id="top" className="relative pt-40 pb-28 px-6 overflow-hidden">
           <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] bg-indigo-600/20 blur-[120px] rounded-full"></div>
           <div className="max-w-5xl mx-auto relative">
-            <p className="text-indigo-400 font-medium mb-4 fade-up">{DATA.location}</p>
+            <p className="text-indigo-400 font-medium mb-4 fade-up">${DATA.location}</p>
             <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-[1.05] fade-up">
-              안녕하세요,<br/>저는 <span className="bg-gradient-to-r from-indigo-400 to-sky-400 bg-clip-text text-transparent">{DATA.name}</span>입니다.
+              안녕하세요,<br/>저는 <span className="bg-gradient-to-r from-indigo-400 to-sky-400 bg-clip-text text-transparent">${DATA.name}</span>입니다.
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl fade-up">{DATA.tagline}</p>
+            <p className="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl fade-up">${DATA.tagline}</p>
             <div className="mt-9 flex flex-wrap gap-4 fade-up">
               <a href="#projects" className="px-6 py-3 rounded-full bg-indigo-500 hover:bg-indigo-400 font-semibold transition">프로젝트 보기</a>
               <a href="#contact" className="px-6 py-3 rounded-full border border-white/15 hover:bg-white/5 font-semibold transition">연락하기</a>
             </div>
           </div>
-        </section>
-      );
+        </section>`;
     }
 
     function Section({ id, kicker, title, children }) {
-      return (
-        <section id={id} className="py-20 px-6 border-t border-white/5">
+      return html`
+        <section id=${id} className="py-20 px-6 border-t border-white/5">
           <div className="max-w-5xl mx-auto">
-            <p className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3 fade-up">{kicker}</p>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-10 fade-up">{title}</h2>
-            {children}
+            <p className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3 fade-up">${kicker}</p>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-10 fade-up">${title}</h2>
+            ${children}
           </div>
-        </section>
-      );
+        </section>`;
     }
 
     function About() {
-      return (
-        <Section id="about" kicker="About" title="소개">
-          <p className="text-lg leading-relaxed text-slate-300 max-w-3xl fade-up">{DATA.about}</p>
-        </Section>
-      );
+      return html`
+        <${Section} id="about" kicker="About" title="소개">
+          <p className="text-lg leading-relaxed text-slate-300 max-w-3xl fade-up">${DATA.about}</p>
+        <//>`;
     }
 
     function Projects() {
-      return (
-        <Section id="projects" kicker="Work" title="프로젝트">
+      return html`
+        <${Section} id="projects" kicker="Work" title="프로젝트">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {DATA.projects.map((p, i) => (
-              <a key={i} href={p.link} className="fade-up group rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 hover:-translate-y-1 transition">
+            ${DATA.projects.map((p, i) => html`
+              <a key=${i} href=${p.link} className="fade-up group rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 hover:-translate-y-1 transition">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 mb-5"></div>
-                <h3 className="text-xl font-semibold mb-2 group-hover:text-indigo-300 transition">{p.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed mb-4">{p.desc}</p>
+                <h3 className="text-xl font-semibold mb-2 group-hover:text-indigo-300 transition">${p.title}</h3>
+                <p className="text-slate-400 text-sm leading-relaxed mb-4">${p.desc}</p>
                 <div className="flex flex-wrap gap-2">
-                  {p.tags.map(t => <span key={t} className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300">{t}</span>)}
+                  ${p.tags.map(t => html`<span key=${t} className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300">${t}</span>`)}
                 </div>
-              </a>
-            ))}
+              </a>`)}
           </div>
-        </Section>
-      );
+        <//>`;
     }
 
     function Skills() {
-      return (
-        <Section id="skills" kicker="Skills" title="기술 스택">
+      return html`
+        <${Section} id="skills" kicker="Skills" title="기술 스택">
           <div className="flex flex-wrap gap-3">
-            {DATA.skills.map(s => (
-              <span key={s} className="fade-up px-4 py-2 rounded-xl border border-white/10 bg-white/5 text-slate-200 font-medium">{s}</span>
-            ))}
+            ${DATA.skills.map(s => html`<span key=${s} className="fade-up px-4 py-2 rounded-xl border border-white/10 bg-white/5 text-slate-200 font-medium">${s}</span>`)}
           </div>
-        </Section>
-      );
+        <//>`;
     }
 
     function Contact() {
-      return (
-        <Section id="contact" kicker="Contact" title="연락처">
+      return html`
+        <${Section} id="contact" kicker="Contact" title="연락처">
           <p className="text-lg text-slate-300 mb-8 max-w-2xl fade-up">함께 일하거나 이야기 나누고 싶으시다면 언제든 연락주세요.</p>
           <div className="flex flex-wrap gap-4 fade-up">
-            <a href={"mailto:" + DATA.email} className="px-6 py-3 rounded-full bg-indigo-500 hover:bg-indigo-400 font-semibold transition">{DATA.email}</a>
-            <a href={DATA.github} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-full border border-white/15 hover:bg-white/5 font-semibold transition">GitHub</a>
+            <a href=${"mailto:" + DATA.email} className="px-6 py-3 rounded-full bg-indigo-500 hover:bg-indigo-400 font-semibold transition">${DATA.email}</a>
+            <a href=${DATA.github} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-full border border-white/15 hover:bg-white/5 font-semibold transition">GitHub</a>
           </div>
-        </Section>
-      );
+        <//>`;
     }
 
     function App() {
       useReveal();
-      return (
+      return html`
         <div>
-          <Nav />
+          <${Nav} />
           <main>
-            <Hero />
-            <About />
-            <Projects />
-            <Skills />
-            <Contact />
+            <${Hero} />
+            <${About} />
+            <${Projects} />
+            <${Skills} />
+            <${Contact} />
           </main>
           <footer className="py-10 px-6 border-t border-white/5 text-center text-sm text-slate-500">
-            © {new Date().getFullYear()} {DATA.name}. Built with React.
+            © ${new Date().getFullYear()} ${DATA.name}. Built with React.
           </footer>
-        </div>
-      );
+        </div>`;
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
   </script>
 </body>
 </html>
